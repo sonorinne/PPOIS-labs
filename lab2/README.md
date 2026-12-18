@@ -54,16 +54,19 @@ cmake --build lab2/build --target docs
 powershell.exe -NoProfile -Command "Invoke-Item './lab2/build/html/index.html'"
 ```
 
-## Покрытие (Linux)
+## Покрытие (Windows, Git Bash)
 
-GCC и gcovr.
+Команды выполняются из корня репозитория. Используются локальные инструменты из build-tools.
 
 ```sh
-cmake -S lab2 -B lab2/build -DENABLE_COVERAGE=ON -DCMAKE_BUILD_TYPE=Debug
-cmake --build lab2/build
-ctest --test-dir lab2/build --output-on-failure
-gcovr --root . --filter 'lab2/(src|include|cli)/' --txt --fail-under-line 90.01 lab2/build
+source build-tools/env.sh
+cmake -S lab2 -B lab2/build -G Ninja -DENABLE_COVERAGE=ON -DCMAKE_BUILD_TYPE=Debug "-DFETCHCONTENT_SOURCE_DIR_DOCTEST=$PWD/build-tools/doctest"
+cmake --build lab2/build --parallel 4
+ctest --test-dir lab2/build --output-on-failure --timeout 20
+./build-tools/coverage-env/Scripts/python.exe -m gcovr --root . --filter 'lab2/(src|include|cli)/' --gcov-executable "$PWD/build-tools/gcc/bin/gcov.exe" --txt --fail-under-line 90.01 lab2/build
 ```
+
+Отчёт выводится в терминале. Если сборка с покрытием и тесты уже выполнены, достаточно последней команды.
 
 ## Релизы
 
